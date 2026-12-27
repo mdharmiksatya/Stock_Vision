@@ -71,6 +71,7 @@
     scrSort: 'score',
     scrDir: 'desc',
     scrModels: null,
+    secMetaCache: {},
   };
 
   // Helpers
@@ -746,6 +747,7 @@
     });
     const res = await fetch('/api/securities?' + qs.toString());
     const data = await res.json();
+    (data.items || []).forEach(it => { state.secMetaCache[it.id] = it; });
     document.getElementById('wlCountLabel').textContent = `${fmtInt(data.total)} matches`;
     const p1 = Math.floor(data.offset / data.limit) + 1;
     const pAll = Math.max(1, Math.ceil(data.total / data.limit));
@@ -781,9 +783,75 @@
 
     let payload = state.secHistoryCache[secId];
     if (!payload) {
-      const res = await fetch(`/api/security/${secId}`);
-      if (!res.ok) {
-        pane.innerHTML = `<div class="card"><div class="modal-empty">Could not load security #${secId}.</div></div>`;
+      let res;
+      try {
+        res = await fetch(`/api/security/${secId}`);
+      } catch (_) {
+        res = null;
+      }
+      if (!res || !res.ok) {
+        let errMsg = `Could not load security #${secId}.`;
+        let isUnavailable = false;
+        if (res) {
+          isUnavailable = res.status === 503;
+          try {
+            const errBody = await res.json();
+            if (errBody && errBody.error) errMsg = errBody.error;
+          } catch (_) {}
+        }
+        const cached = state.secMetaCache[secId];
+        const metaHeader = cached ? `
+          <div class="sec-hero">
+            <div>
+              <h2 class="sec-hero-name">${esc(cached.name)}</h2>
+              <div class="sec-hero-meta">
+                <span class="mono" style="font-weight:700;color:var(--accent-bright)">${esc(cached.sym || cached.key)}</span>
+                ${exChip(cached.ex)}
+                ${cached.isin ? `<span class="chip slate mono">ISIN: ${esc(cached.isin)}</span>` : (cached.mappedIsin ? `<span class="chip violet mono">Mapped ISIN: ${esc(cached.mappedIsin)}</span>` : '')}
+                ${cached.code ? `<span class="chip slate mono">Code: ${esc(cached.code)}</span>` : ''}
+                ${cached.it ? `<span class="chip slate">${esc(cached.it)}</span>` : ''}
+                ${cached.ser ? `<span class="chip slate">Series ${esc(cached.ser)}</span>` : ''}
+              </div>
+            </div>
+            <div class="sec-price-block">
+              <div class="sec-price">₹ ${cached.lc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              <div class="mono ${cached.lr >= 0 ? 'pos' : 'neg'}" style="font-size:13px;font-weight:700;margin-top:3px">
+                ${fmtPct(cached.lr)} <span class="muted" style="font-weight:500">· ${fmtDate(fmtDateInt(cached.maxD))}</span>
+              </div>
+            </div>
+          </div>
+          <div class="sec-metrics-strip sec-metrics-strip-6">
+            <div class="mini-metric"><div class="ml">All-Time High</div><div class="mv">₹${cached.ath.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div></div>
+            <div class="mini-metric"><div class="ml">All-Time Low</div><div class="mv">₹${cached.atl.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div></div>
+            <div class="mini-metric"><div class="ml">Total Turnover</div><div class="mv">${fmtINR(cached.turn)}</div></div>
+            <div class="mini-metric"><div class="ml">Total Trades</div><div class="mv">${fmtShort(cached.trd)}</div></div>
+            <div class="mini-metric"><div class="ml">Avg |Daily Ret|</div><div class="mv">${cached.avgAbsRet.toFixed(2)}%</div></div>
+            <div class="mini-metric"><div class="ml">History Span</div><div class="mv">${fmtInt(cached.rows)} rows</div></div>
+          </div>` : '';
+        pane.innerHTML = `
+          <div class="card mb-18">
+            ${metaHeader}
+            <div class="unavailable-panel tall">
+              <div class="unavailable-icon">${ICONS.shield}</div>
+              <div class="unavailable-title">${isUnavailable ? 'Historical Price Data Temporarily Unavailable' : 'Unable to Load Historical Data'}</div>
+              <div class="unavailable-desc">${esc(errMsg)} ${isUnavailable ? 'Stock search, summary statistics, AI Predictions, and the 500-stock AI Screener remain fully available.' : ''}</div>
+              ${isUnavailable ? `<div class="unavailable-meta">HTTP 503 · No chart data fabricated or substituted</div>` : ''}
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Monte Carlo Price Scenario Cone <span class="chip violet" style="margin-left:6px">PROBABILISTIC</span></h2>
+                <div class="card-sub">Requires full historical OHLCV price history to calibrate volatility and drift</div>
+              </div>
+            </div>
+            <div class="unavailable-panel">
+              <div class="unavailable-icon">${ICONS.shield}</div>
+              <div class="unavailable-title">Monte Carlo Forecast Unavailable</div>
+              <div class="unavailable-desc">${isUnavailable ? 'Historical price series are temporarily unavailable on this server, so simulated price paths cannot be computed right now.' : esc(errMsg)}</div>
+              ${isUnavailable ? `<div class="unavailable-meta">HTTP 503 · No forecast data fabricated</div>` : ''}
+            </div>
+          </div>`;
         return;
       }
       payload = await res.json();
@@ -977,17 +1045,30 @@
       if (!body) return;
       body.innerHTML = `<div class="loading-sub" style="padding:20px 0">Simulating 600 forward price paths…</div>`;
       const exQ = isDual ? state.secEx : m.ex;
-      const r = await fetch(`/api/forecast/${secId}?exchange=${encodeURIComponent(exQ)}&days=${state.secFcDays}&sims=600&lookback=${state.secFcLookback}`);
-      const fc = await r.json();
-      if (!r.ok || fc.error) {
-        body.innerHTML = `<div class="modal-empty">${esc(fc.error || 'Forecast unavailable for this security.')}</div>`;
+      let r, fc = null;
+      try {
+        r = await fetch(`/api/forecast/${secId}?exchange=${encodeURIComponent(exQ)}&days=${state.secFcDays}&sims=600&lookback=${state.secFcLookback}`);
+        fc = await r.json();
+      } catch (_) {
+        r = null;
+      }
+      if (!r || !r.ok || !fc || fc.error) {
+        const isUnavailable = r && r.status === 503;
+        const msg = (fc && fc.error) ? fc.error : 'Forecast unavailable for this security.';
+        body.innerHTML = `
+          <div class="unavailable-panel">
+            <div class="unavailable-icon">${ICONS.shield}</div>
+            <div class="unavailable-title">${isUnavailable ? 'Monte Carlo Forecast Temporarily Unavailable' : 'Forecast Unavailable'}</div>
+            <div class="unavailable-desc">${esc(msg)}</div>
+            ${isUnavailable ? `<div class="unavailable-meta">HTTP 503 · No forecast data fabricated</div>` : ''}
+          </div>`;
         return;
       }
       const chgP10 = (fc.endBearP10 / fc.lastClose - 1) * 100;
       const chgP50 = (fc.endMedianP50 / fc.lastClose - 1) * 100;
       const chgP90 = (fc.endBullP90 / fc.lastClose - 1) * 100;
       body.innerHTML = `
-        <div class="sec-metrics-strip" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px">
+        <div class="sec-metrics-strip sec-metrics-strip-3" style="margin-bottom:12px">
           <div class="mini-metric"><div class="ml">Bear (P10)</div><div class="mv neg">₹${fc.endBearP10.toLocaleString('en-IN',{maximumFractionDigits:2})}</div><div class="mono neg" style="font-size:10.5px">${fmtPct(chgP10)}</div></div>
           <div class="mini-metric"><div class="ml">Median (P50)</div><div class="mv amber">₹${fc.endMedianP50.toLocaleString('en-IN',{maximumFractionDigits:2})}</div><div class="mono amber" style="font-size:10.5px">${fmtPct(chgP50)}</div></div>
           <div class="mini-metric"><div class="ml">Bull (P90)</div><div class="mv pos">₹${fc.endBullP90.toLocaleString('en-IN',{maximumFractionDigits:2})}</div><div class="mono pos" style="font-size:10.5px">${fmtPct(chgP90)}</div></div>
@@ -1756,7 +1837,7 @@
         </div>
       </div>
 
-      <div class="kpi-grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+      <div class="kpi-grid kpi-grid-5">
         ${kpiCard({ label:'Screened Universe', value:fmtInt(S.total_screened), icon:'layers', accent:'linear-gradient(90deg,#3b82f6,#60a5fa)', glow:'rgba(59,130,246,0.2)', iconBg:'rgba(59,130,246,0.16)', iconColor:'#60a5fa', footLeft:'Active NSE + BSE liquid', chipText:'5 Horizons', chipClass:'blue' })}
         ${kpiCard({ label:'Potential Opportunity', value:fmtInt(cc['Potential Opportunity']||0), icon:'nse', accent:'linear-gradient(90deg,#059669,#10b981)', glow:'rgba(16,185,129,0.2)', iconBg:'rgba(16,185,129,0.16)', iconColor:'#34d399', footLeft:'Not a guaranteed BUY', chipText:'Score ≥ 66', chipClass:'green' })}
         ${kpiCard({ label:'Watchlist', value:fmtInt(cc['Watchlist']||0), icon:'cal', accent:'linear-gradient(90deg,#0284c7,#38bdf8)', glow:'rgba(56,189,248,0.18)', iconBg:'rgba(56,189,248,0.15)', iconColor:'#7dd3fc', footLeft:'Balanced trend/risk', chipText:'Score ≥ 52', chipClass:'cyan' })}
@@ -1903,18 +1984,33 @@
     mount.innerHTML = `<div class="card research-detail-drawer"><div class="loading-sub" style="padding:24px;text-align:center">Loading stock research dossier…</div></div>`;
     mount.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-    const [dRes, hRes] = await Promise.all([
+    let dRes, hRes;
+    const [dSettle, hSettle] = await Promise.allSettled([
       fetch(`/api/research/stock/${secId}?v=6`, { cache: 'no-store' }),
       fetch(`/api/security/${secId}`, { cache: 'no-store' }),
     ]);
-    if (!dRes.ok || !hRes.ok) {
+    dRes = dSettle.status === 'fulfilled' ? dSettle.value : null;
+    hRes = hSettle.status === 'fulfilled' ? hSettle.value : null;
+    if (!dRes || !dRes.ok) {
       mount.innerHTML = `<div class="card research-detail-drawer"><div class="modal-empty">Could not load research detail for #${secId}.</div></div>`;
       return;
     }
     const D = await dRes.json();
-    const H = await hRes.json();
+    let H = null;
+    let histUnavailableMsg = '';
+    let histStatus = null;
+    if (hRes && hRes.ok) {
+      try { H = await hRes.json(); } catch (_) { H = null; }
+    } else if (hRes) {
+      histStatus = hRes.status;
+      try {
+        const errBody = await hRes.json();
+        histUnavailableMsg = (errBody && errBody.error) || '';
+      } catch (_) {}
+    }
     const s = D.stock;
     const sc = s.scores;
+    const hasHistRows = Boolean(H && Array.isArray(H.rows) && H.rows.length > 0);
 
     mount.innerHTML = `
       <div class="card research-detail-drawer">
@@ -1932,7 +2028,7 @@
           </div>
         </div>
 
-        <div class="sec-metrics-strip" style="grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:14px">
+        <div class="sec-metrics-strip sec-metrics-strip-6" style="margin-bottom:14px">
           <div class="mini-metric"><div class="ml">Last Close</div><div class="mv">₹${s.last_close.toLocaleString('en-IN',{maximumFractionDigits:2})}</div></div>
           <div class="mini-metric"><div class="ml">1Y Return</div><div class="mv ${s.ret_1y_pct>=0?'pos':'neg'}">${fmtPct(s.ret_1y_pct)}</div></div>
           <div class="mini-metric"><div class="ml">Ann. Vol</div><div class="mv">${s.ann_vol_pct.toFixed(1)}%</div></div>
@@ -1944,7 +2040,14 @@
         <div class="grid-12-8" style="margin-bottom:14px">
           <div>
             <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">1-Year Candlestick + SMA 20 / 50 / 200</div>
-            <div class="chart-box" style="min-height:310px" id="rdCandleChart"></div>
+            ${hasHistRows
+              ? `<div class="chart-box" style="min-height:310px" id="rdCandleChart"></div>`
+              : `<div class="unavailable-panel tall">
+                   <div class="unavailable-icon">${ICONS.shield}</div>
+                   <div class="unavailable-title">Historical Price Chart Temporarily Unavailable</div>
+                   <div class="unavailable-desc">${esc(histUnavailableMsg || 'Historical OHLCV records are not currently mounted on this server.')} All research scores, 5-horizon predictions, risk statistics, and fundamentals disclosures below are loaded from verified backend data.</div>
+                   <div class="unavailable-meta">${histStatus ? `HTTP ${histStatus} · ` : ''}No chart data fabricated or substituted</div>
+                 </div>`}
           </div>
           <div>
             <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">5-Horizon Model Return Estimate (P10–P90 Band)</div>
@@ -1972,10 +2075,12 @@
     document.getElementById('rdClose').addEventListener('click', () => { mount.innerHTML = ''; });
     document.getElementById('rdOpenExplorer').addEventListener('click', () => openSecurity(secId));
 
-    let rows = H.rows.filter(r => r[1] === s.exchange);
-    if (!rows.length) rows = H.rows;
-    const recent = rows.slice(-252);
-    SVCharts.candlestick('rdCandleChart', recent, 'candle', { sma20: true, sma50: true, sma200: true });
+    if (hasHistRows) {
+      let rows = H.rows.filter(r => r[1] === s.exchange);
+      if (!rows.length) rows = H.rows;
+      const recent = rows.slice(-252);
+      SVCharts.candlestick('rdCandleChart', recent, 'candle', { sma20: true, sma50: true, sma200: true });
+    }
     SVCharts.multiHorizonForecastChart('rdHorizonChart', s.predictions);
   }
 
@@ -1996,6 +2101,7 @@
     const qs = new URLSearchParams({ q: q || '', limit: '12', sort: 'turn', dir: 'desc' });
     const res = await fetch('/api/securities?' + qs.toString());
     const data = await res.json();
+    (data.items || []).forEach(it => { state.secMetaCache[it.id] = it; });
     box.innerHTML = data.items.map(s => `
       <div class="wl-item" data-msecid="${s.id}">
         <div class="wl-left">
