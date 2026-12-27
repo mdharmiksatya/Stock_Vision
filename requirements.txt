@@ -1,0 +1,18 @@
+# StockVision Runtime Dependencies
+# -----------------------------------------------------------------------------
+# server.py and forecasting.py run on 100% Python 3.14 standard library
+# (zero mandatory third-party packages required to serve all 11 dashboard pages).
+#
+# Tested local training environment (only needed if re-running
+# train_multi_horizon.py or loading the 5 v1.0-hgb-multihorizon .pkl models):
+#   Python        == 3.14.3
+#   numpy         == 2.5.5
+#   scikit-learn  == 1.10.0
+#
+# NOTE: The legacy integration/models/stockvision_model.pkl was pickled with
+# an older scikit-learn version (references _loss). server.py safely falls back
+# to serving verified predictions from integration/models/stockvision_predictions.csv.
+#
+# Uncomment below ONLY if you plan to retrain models on the server:
+# numpy==2.5.5
+# scikit-learn==1.10.0

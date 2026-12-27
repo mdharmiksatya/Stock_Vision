@@ -1,0 +1,11 @@
+{
+    "model": "HistGradientBoostingRegressor",
+    "training_records": 48831,
+    "testing_records": 11944,
+    "securities": 104,
+    "split_date": "2026-07-05T00:00:00.000000",
+    "MAE_percent_return": 4.89265145127685,
+    "RMSE_percent_return": 8.285309211089674,
+    "R2": 0.18143883752864853,
+    "directional_accuracy_percent": 58.41426657736102
+}

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockVision — Indian Stock Market Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=6" />
+  <script src="/vendor/plotly.min.js"></script>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Collapsible Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-top">
+        <div class="brand" id="brandHome" title="StockVision — Market Overview">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="svGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3B82F6"/>
+                  <stop offset="55%" stop-color="#2563EB"/>
+                  <stop offset="100%" stop-color="#06B6D4"/>
+                </linearGradient>
+              </defs>
+              <rect width="36" height="36" rx="10" fill="url(#svGrad)" fill-opacity="0.18"/>
+              <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="9.25" stroke="url(#svGrad)" stroke-opacity="0.65" stroke-width="1.5"/>
+              <!-- Candlesticks -->
+              <line x1="10" y1="14" x2="10" y2="27" stroke="#EF4444" stroke-width="1.6" stroke-linecap="round"/>
+              <rect x="8.2" y="18" width="3.6" height="6" rx="0.8" fill="#EF4444"/>
+              <line x1="18" y1="9" x2="18" y2="25" stroke="#10B981" stroke-width="1.6" stroke-linecap="round"/>
+              <rect x="16.2" y="12.5" width="3.6" height="8.5" rx="0.8" fill="#10B981"/>
+              <line x1="26" y1="7" x2="26" y2="21" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round"/>
+              <rect x="24.2" y="10" width="3.6" height="7" rx="0.8" fill="#38BDF8"/>
+              <!-- Vision arc -->
+              <path d="M6.5 25.5C11.5 20.5 17 19.5 28.5 10.5" stroke="#F8FAFC" stroke-opacity="0.85" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="28.5" cy="10.5" r="2" fill="#38BDF8"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">Stock<span class="accent">Vision</span></div>
+            <div class="brand-sub">Market Intelligence</div>
+          </div>
+        </div>
+        <button class="collapse-btn" id="sidebarToggle" title="Collapse sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-section-label">ANALYTICS</div>
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-page="overview" data-tooltip="Market Overview">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <span class="nav-label">Market Overview</span>
+        </button>
+        <button class="nav-item" data-page="exchanges" data-tooltip="Exchange Analytics">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+          <span class="nav-label">Exchange Analytics</span>
+        </button>
+        <button class="nav-item" data-page="historical" data-tooltip="Historical Analysis">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+          <span class="nav-label">Historical Analysis</span>
+        </button>
+        <button class="nav-item" data-page="instruments" data-tooltip="Instrument Insights">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
+          <span class="nav-label">Instrument Insights</span>
+        </button>
+        <div class="nav-section-label nav-divider">DEEP DIVE</div>
+        <button class="nav-item" data-page="screener" data-tooltip="AI Stock Research & Opportunity Screener">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+          <span class="nav-label">AI Screener</span>
+          <span class="nav-badge" style="color:#67e8f9;background:rgba(6,182,212,0.16);border-color:rgba(6,182,212,0.34)">5H</span>
+        </button>
+        <button class="nav-item" data-page="predictions" data-tooltip="AI Stock Predictions">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg></span>
+          <span class="nav-label">AI Predictions</span>
+          <span class="nav-badge" id="navPredBadge" style="color:#34d399;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.34)">100</span>
+        </button>
+        <button class="nav-item" data-page="modelperf" data-tooltip="Model Performance">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 9l-5 5-2-2-4 4"/></svg></span>
+          <span class="nav-label">Model Performance</span>
+        </button>
+        <button class="nav-item" data-page="explorer" data-tooltip="Security Explorer">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 12l2-2 2 2 3-3"/></svg></span>
+          <span class="nav-label">Security Explorer</span>
+        </button>
+        <button class="nav-item" data-page="quality" data-tooltip="Data Quality">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="nav-label">Data Quality</span>
+          <span class="nav-badge" id="navAlertBadge">410</span>
+        </button>
+        <button class="nav-item" data-page="insights" data-tooltip="Market Insights">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.1V17h6v-.2c0-.8.3-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>
+          <span class="nav-label">Market Insights</span>
+        </button>
+        <button class="nav-item" data-page="outlook" data-tooltip="Market Outlook (Forecast)">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/><path d="M3 21h18" stroke-dasharray="2 2"/></svg></span>
+          <span class="nav-label">Market Outlook</span>
+          <span class="nav-badge" style="color:#c4b5fd;background:rgba(139,92,246,0.16);border-color:rgba(139,92,246,0.34)">27–29</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-card">
+          <div class="footer-dot"></div>
+          <div class="footer-meta">
+            <div class="footer-title">StockVision v1.0</div>
+            <div class="footer-sub" id="sidebarFooterSub">BSE + NSE · 2015–2026</div>
+            <div class="footer-note">Historical Bhavcopy Archive</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="topbar-title-row">
+              <h1 class="page-title" id="headerPageTitle">Market Overview</h1>
+              <span class="subtitle-pill">Indian Stock Market Intelligence</span>
+            </div>
+            <div class="topbar-sub" id="headerPageSub">Consolidated equity analytics across BSE &amp; NSE cash markets</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="quick-search-btn" id="quickSearchBtn" title="Jump to any security (Ctrl+K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Search 25.7K securities…</span>
+            <kbd>⌘K</kbd>
+          </button>
+
+          <div class="coverage-group">
+            <span class="ex-pill bse"><i class="dot"></i>BSE <span class="mono" id="hdrBseTag">10.7M</span></span>
+            <span class="ex-pill nse"><i class="dot"></i>NSE <span class="mono" id="hdrNseTag">6.6M</span></span>
+          </div>
+
+          <div class="status-pill" title="Dataset contains historical end-of-day Bhavcopy records — not a live trading feed.">
+            <span class="pulse-dot amber"></span>
+            <div class="status-text">
+              <span class="status-label">HISTORICAL DATA</span>
+              <span class="status-date mono" id="hdrLastDate">Updated —</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <main class="content" id="mainContent">
+        <div class="loading-screen" id="loadingScreen">
+          <div class="spinner"></div>
+          <div class="loading-title">Initializing StockVision Intelligence Engine</div>
+          <div class="loading-sub">Loading 17.33M consolidated BSE &amp; NSE records…</div>
+        </div>
+
+        <!-- Pages injected/shown here -->
+        <section class="page" id="page-overview"></section>
+        <section class="page" id="page-exchanges"></section>
+        <section class="page" id="page-historical"></section>
+        <section class="page" id="page-instruments"></section>
+        <section class="page" id="page-screener"></section>
+        <section class="page" id="page-predictions"></section>
+        <section class="page" id="page-modelperf"></section>
+        <section class="page" id="page-explorer"></section>
+        <section class="page" id="page-quality"></section>
+        <section class="page" id="page-insights"></section>
+        <section class="page" id="page-outlook"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Quick Search Modal (Ctrl+K) -->
+  <div class="modal-backdrop" id="searchModal" hidden>
+    <div class="modal-card">
+      <div class="modal-search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="modalSearchInput" placeholder="Search by symbol, company name, ISIN, or BSE code (e.g. RELIANCE, TCS, INFY, 500002)…" autocomplete="off" />
+        <button class="modal-close" id="modalCloseBtn">ESC</button>
+      </div>
+      <div class="modal-results" id="modalSearchResults"></div>
+    </div>
+  </div>
+
+  <!-- PNG Chart Lightbox Modal -->
+  <div class="modal-backdrop" id="chartLightbox" hidden>
+    <div class="lightbox-card">
+      <div class="lightbox-head">
+        <span id="lightboxTitle" style="font-weight:700;font-size:14px"></span>
+        <button class="modal-close" id="lightboxClose">ESC</button>
+      </div>
+      <div class="lightbox-body"><img id="lightboxImg" alt="Analytics visualization" /></div>
+    </div>
+  </div>
+
+  <script src="/js/charts.js?v=6"></script>
+  <script src="/js/app.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+{
+  "model_version": "v1.0-hgb-multihorizon",
+  "generated_at": "2026-12-27T06:06:47Z",
+  "latest_data_date": "2026-12-24",
+  "universe_count": 500,
+  "splits": {
+    "train": "Up to 2024-06-30",
+    "validation": "2024-07-01 to 2025-06-30",
+    "test": "2025-07-01 to 2026-12-24 (held-out, purged gap = horizon)"
+  },
+  "feature_count": 18,
+  "features": [
+    {
+      "name": "ret_1d",
+      "description": "1-day close-to-close return (%)"
+    },
+    {
+      "name": "ret_3d",
+      "description": "3-day trailing momentum (%)"
+    },
+    {
+      "name": "ret_5d",
+      "description": "5-day trailing momentum (~1W, %)"
+    },
+    {
+      "name": "ret_10d",
+      "description": "10-day trailing momentum (~2W, %)"
+    },
+    {
+      "name": "ret_20d",
+      "description": "20-day trailing momentum (~1M, %)"
+    },
+    {
+      "name": "ret_60d",
+      "description": "60-day trailing momentum (~1Q, %)"
+    },
+    {
+      "name": "daily_range_pct",
+      "description": "Intraday (High \u2212 Low) / Close (%)"
+    },
+    {
+      "name": "intraday_body_pct",
+      "description": "Candle body (Close \u2212 Open) / Open (%)"
+    },
+    {
+      "name": "log_volume",
+      "description": "Natural log of daily traded volume"
+    },
+    {
+      "name": "vol_ratio_20",
+      "description": "Volume relative to 20-day average volume"
+    },
+    {
+      "name": "vol_20d",
+      "description": "20-day annualized realized volatility (%)"
+    },
+    {
+      "name": "vol_60d",
+      "description": "60-day annualized realized volatility (%)"
+    },
+    {
+      "name": "ma5_gap",
+      "description": "Close relative gap vs 5-day SMA (%)"
+    },
+    {
+      "name": "ma20_gap",
+      "description": "Close relative gap vs 20-day SMA (%)"
+    },
+    {
+      "name": "ma50_gap",
+      "description": "Close relative gap vs 50-day SMA (%)"
+    },
+    {
+      "name": "rsi_14",
+      "description": "14-day Relative Strength Index (0\u2013100)"
+    },
+    {
+      "name": "drawdown_60d",
+      "description": "Close drawdown from 60-day rolling high (%)"
+    },
+    {
+      "name": "is_nse",
+      "description": "Exchange indicator (1 = NSE, 0 = BSE)"
+    }
+  ],
+  "horizons": {
+    "1": {
+      "horizon": 1,
+      "label": "1 Trading Day",
+      "model_type": "HistGradientBoostingRegressor",
+      "model_version": "v1.0-hgb-multihorizon",
+      "train_records": 120000,
+      "train_available": 632476,
+      "val_records": 108212,
+      "test_records": 182209,
+      "skipped_jump_windows": 171,
+      "val_mae": 1.873,
+      "val_rmse": 2.657,
+      "test_mae": 1.727,
+      "test_rmse": 2.507,
+      "test_r2": 0.0135,
+      "directional_accuracy_pct": 48.58,
+      "benchmark_zero_mae": 1.734,
+      "benchmark_zero_rmse": 2.524,
+      "interval_q10_pct": -2.77,
+      "interval_q90_pct": 2.62,
+      "confidence_score": 32,
+      "confidence_tier": "Low"
+    },
+    "5": {
+      "horizon": 5,
+      "label": "5 Trading Days (1W)",
+      "model_type": "HistGradientBoostingRegressor",
+      "model_version": "v1.0-hgb-multihorizon",
+      "train_records": 120000,
+      "train_available": 315402,
+      "val_records": 53126,
+      "test_records": 90046,
+      "skipped_jump_windows": 450,
+      "val_mae": 4.675,
+      "val_rmse": 6.503,
+      "test_mae": 4.194,
+      "test_rmse": 6.11,
+      "test_r2": 0.0036,
+      "directional_accuracy_pct": 46.95,
+      "benchmark_zero_mae": 4.124,
+      "benchmark_zero_rmse": 6.121,
+      "interval_q10_pct": -6.73,
+      "interval_q90_pct": 5.82,
+      "confidence_score": 30,
+      "confidence_tier": "Low"
+    },
+    "20": {
+      "horizon": 20,
+      "label": "20 Trading Days (1M)",
+      "model_type": "HistGradientBoostingRegressor",
+      "model_version": "v1.0-hgb-multihorizon",
+      "train_records": 120000,
+      "train_available": 124895,
+      "val_records": 19746,
+      "test_records": 34385,
+      "skipped_jump_windows": 723,
+      "val_mae": 9.477,
+      "val_rmse": 13.087,
+      "test_mae": 9.16,
+      "test_rmse": 12.998,
+      "test_r2": -0.0618,
+      "directional_accuracy_pct": 45.03,
+      "benchmark_zero_mae": 8.642,
+      "benchmark_zero_rmse": 12.616,
+      "interval_q10_pct": -15.31,
+      "interval_q90_pct": 11.39,
+      "confidence_score": 30,
+      "confidence_tier": "Low"
+    },
+    "60": {
+      "horizon": 60,
+      "label": "60 Trading Days (1Q)",
+      "model_type": "HistGradientBoostingRegressor",
+      "model_version": "v1.0-hgb-multihorizon",
+      "train_records": 60714,
+      "train_available": 60714,
+      "val_records": 7860,
+      "test_records": 15191,
+      "skipped_jump_windows": 1040,
+      "val_mae": 17.974,
+      "val_rmse": 23.595,
+      "test_mae": 17.221,
+      "test_rmse": 23.822,
+      "test_r2": -0.1475,
+      "directional_accuracy_pct": 42.46,
+      "benchmark_zero_mae": 15.33,
+      "benchmark_zero_rmse": 22.246,
+      "interval_q10_pct": -30.06,
+      "interval_q90_pct": 17.2,
+      "confidence_score": 30,
+      "confidence_tier": "Low"
+    },
+    "120": {
+      "horizon": 120,
+      "label": "120 Trading Days (6M)",
+      "model_type": "HistGradientBoostingRegressor",
+      "model_version": "v1.0-hgb-multihorizon",
+      "train_records": 38777,
+      "train_available": 38777,
+      "val_records": 3315,
+      "test_records": 8076,
+      "skipped_jump_windows": 1303,
+      "val_mae": 27.457,
+      "val_rmse": 34.496,
+      "test_mae": 27.999,
+      "test_rmse": 38.567,
+      "test_r2": -0.219,
+      "directional_accuracy_pct": 42.11,
+      "benchmark_zero_mae": 23.098,
+      "benchmark_zero_rmse": 34.931,
+      "interval_q10_pct": -49.25,
+      "interval_q90_pct": 23.99,
+      "confidence_score": 30,
+      "confidence_tier": "Low"
+    }
+  },
+  "disclaimer": "Historical OHLCV statistical research models only. Model confidence reflects out-of-sample stability \u2014 NOT probability of profit. Not financial advice."
+}

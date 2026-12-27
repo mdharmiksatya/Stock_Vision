@@ -1,0 +1,74 @@
+[
+  {
+    "name": "ret_1d",
+    "description": "1-day close-to-close return (%)"
+  },
+  {
+    "name": "ret_3d",
+    "description": "3-day trailing momentum (%)"
+  },
+  {
+    "name": "ret_5d",
+    "description": "5-day trailing momentum (~1W, %)"
+  },
+  {
+    "name": "ret_10d",
+    "description": "10-day trailing momentum (~2W, %)"
+  },
+  {
+    "name": "ret_20d",
+    "description": "20-day trailing momentum (~1M, %)"
+  },
+  {
+    "name": "ret_60d",
+    "description": "60-day trailing momentum (~1Q, %)"
+  },
+  {
+    "name": "daily_range_pct",
+    "description": "Intraday (High \u2212 Low) / Close (%)"
+  },
+  {
+    "name": "intraday_body_pct",
+    "description": "Candle body (Close \u2212 Open) / Open (%)"
+  },
+  {
+    "name": "log_volume",
+    "description": "Natural log of daily traded volume"
+  },
+  {
+    "name": "vol_ratio_20",
+    "description": "Volume relative to 20-day average volume"
+  },
+  {
+    "name": "vol_20d",
+    "description": "20-day annualized realized volatility (%)"
+  },
+  {
+    "name": "vol_60d",
+    "description": "60-day annualized realized volatility (%)"
+  },
+  {
+    "name": "ma5_gap",
+    "description": "Close relative gap vs 5-day SMA (%)"
+  },
+  {
+    "name": "ma20_gap",
+    "description": "Close relative gap vs 20-day SMA (%)"
+  },
+  {
+    "name": "ma50_gap",
+    "description": "Close relative gap vs 50-day SMA (%)"
+  },
+  {
+    "name": "rsi_14",
+    "description": "14-day Relative Strength Index (0\u2013100)"
+  },
+  {
+    "name": "drawdown_60d",
+    "description": "Close drawdown from 60-day rolling high (%)"
+  },
+  {
+    "name": "is_nse",
+    "description": "Exchange indicator (1 = NSE, 0 = BSE)"
+  }
+]

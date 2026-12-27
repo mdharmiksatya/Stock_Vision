@@ -1,0 +1,27 @@
+# Large binary OHLCV store (793 MB — exceeds GitHub's 100 MB limit).
+# Mount on Render Persistent Disk or supply via DATA_DIR.
+data/prices.bin
+data/*.bin
+data/_tmp_buckets/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment variables & local secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.vscode/
+.idea/

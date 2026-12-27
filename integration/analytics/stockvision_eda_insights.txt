@@ -1,0 +1,18 @@
+STOCKVISION – EXPLORATORY DATA ANALYSIS INSIGHTS
+============================================================
+
+1. EXCHANGE-WISE MARKET OVERVIEW
+BSE: 10,700,461 records, 21,831 unique securities, turnover 152,955,604,757,449.00, 193 OHLC anomalies.
+NSE: 6,626,274 records, 8,364 unique securities, turnover 1,765,519,173,677,824.75, 217 OHLC anomalies.
+Observation: BSE has the highest number of historical records.
+
+2. YEAR-WISE MARKET ACTIVITY
+BSE: highest recorded annual activity was in 2026, with 1,195,104 records.
+NSE: highest recorded annual activity was in 2026, with 841,047 records.
+
+3. RETURN ANALYSIS
+Latest year available in return analytics: 2026
+BSE – STK: median return -0.0010%, trimmed mean -0.0322%, extreme observations 191.
+NSE – STK: median return -0.0643%, trimmed mean -0.0462%, extreme observations 201.
+
+Interpretation: Median and trimmed mean returns provide more robust summaries when extreme price movements are present.
